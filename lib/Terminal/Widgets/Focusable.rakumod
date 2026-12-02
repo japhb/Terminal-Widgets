@@ -11,20 +11,20 @@ role Terminal::Widgets::Focusable {
 
     #| Move focus to next Focusable circularly
     method focus-next() {
-        with self.next-widget(Terminal::Widgets::Focusable) {
+        with self.next-widget({ !$_.hidden && $_ ~~ Terminal::Widgets::Focusable }) {
             self.toplevel.focus-on($_)
         }
-        orwith self.toplevel.first-widget(Terminal::Widgets::Focusable) {
+        orwith self.toplevel.first-widget({ !$_.hidden && $_ ~~ Terminal::Widgets::Focusable }) {
             self.toplevel.focus-on($_)
         }
     }
 
     #| Move focus to previous Focusable circularly
     method focus-prev() {
-        with self.prev-widget(Terminal::Widgets::Focusable) {
+        with self.prev-widget({ !$_.hidden &&  $ ~~ Terminal::Widgets::Focusable }) {
             self.toplevel.focus-on($_)
         }
-        orwith self.toplevel.last-widget(Terminal::Widgets::Focusable) {
+        orwith self.toplevel.last-widget({ !$_.hidden &&  $ ~~ Terminal::Widgets::Focusable }) {
             self.toplevel.focus-on($_)
         }
     }
