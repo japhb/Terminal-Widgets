@@ -1,5 +1,6 @@
 # ABSTRACT: Base role for input field widgets
 
+use Terminal::Widgets::Widget;
 use Terminal::Widgets::Events;
 use Terminal::Widgets::Form;
 use Terminal::Widgets::Focusable;
