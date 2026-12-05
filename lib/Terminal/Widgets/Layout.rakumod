@@ -440,17 +440,22 @@ class Node does Dynamic {
                                    .sort({-(.computed.min-w +
                                             .computed.width-correction(MarginBox))})
                                    .sort(-?*.computed.minimize-w);
+            my $min-leave = [+] @unset-w.map({.computed.min-w + .computed.width-correction(MarginBox)});
+
             while @unset-w {
                 my $sum    = @unset-w.map(*.computed.share-w).sum;
                 my $node   = @unset-w.shift;
                 my $before = $node.computed;
-                $remain-w -= $before.width-correction(MarginBox);
+                $min-leave -= ($before.min-w + $before.width-correction(MarginBox));
 
                 my $share  = 0 max floor($remain-w * $before.share-w / $sum);
+                $share  min= ($remain-w - $min-leave);
+                $share    -= $before.width-correction(MarginBox);
                 $share     = 0              if $before.minimize-w;
                 $share  max= $before.min-w  if $before.min-w.defined;
                 $share  min= $before.max-w  if $before.max-w.defined;
                 $remain-w -= $share;
+                $remain-w -= $before.width-correction(MarginBox);
 
                 # Fix child width, tracking any Failures that occur
                 my $cloned = $before.clone(:set-w($share));
@@ -491,19 +496,24 @@ class Node does Dynamic {
                                     .sort({-(.computed.min-h +
                                              .computed.height-correction(MarginBox))})
                                     .sort(-?*.computed.minimize-h);
+            my $min-leave = [+] @unset-h.map({.computed.min-h + .computed.height-correction(MarginBox)});
+
             while @unset-h {
                 my $sum    = @unset-h.map(*.computed.share-h).sum;
                 my $node   = @unset-h.shift;
                 my $before = $node.computed;
-                $remain-h -= $before.height-correction(MarginBox);
+                $min-leave -= ($before.min-h + $before.height-correction(MarginBox));
 
                 my $share  = 0 max floor($remain-h * $before.share-h / $sum);
+                $share  min= ($remain-h - $min-leave);
+                $share    -= $before.height-correction(MarginBox);
                 $share     = 0             if $before.minimize-h;
                 $share  max= $before.min-h if $before.min-h.defined;
                 $share  min= $before.max-h if $before.max-h.defined;
                 $remain-h -= $share;
+                $remain-h -= $before.height-correction(MarginBox);
 
-                # Fix child width, tracking any Failures that occur
+                # Fix child height, tracking any Failures that occur
                 my $cloned = $before.clone(:set-h($share));
                 if $cloned ~~ Failure {
                     @failed-children.push($cloned);
