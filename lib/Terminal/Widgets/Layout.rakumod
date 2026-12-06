@@ -282,6 +282,13 @@ class Node does Dynamic {
         .parent = self for @!children;
     }
 
+    method visible-children() {
+        my @vis = @.children.grep: {
+            with $_.widget { !$_.hidden }
+            else { True }
+        }
+    }
+
     method builder-name() { 'node' }
 
     multi method gist(Node:U:) {
@@ -301,16 +308,18 @@ class Node does Dynamic {
 
     method uncompute() {
         self.Dynamic::uncompute;
-        .uncompute for @.children;
+        .uncompute for self.visible-children;
     }
 
     method all-set(Node:D:) {
-        self.is-set && all(@.children.map(*.all-set))
+        self.is-set && all(self.visible-children.map(*.all-set))
     }
 
     multi method compute-layout(Node:D:) {
         my $debug = $*DEBUG;
         note "Before layout computation:\n" ~ self.gist ~ "\n" if $debug >= 2;
+
+        my @children = self.visible-children;
 
         # Do initial DWIM computations
         my ($style,
@@ -327,12 +336,12 @@ class Node does Dynamic {
         note "Initial compute:\n" ~ self.gist ~ "\n" if $debug >= 2;
 
         # Skip remainder if no children
-        return unless @.children;
+        return unless @children;
 
         # Compute all children based on partial info so far, aggregating
         # Failures into an X::CannotLayout::ChildFailures if needed
         my @failed-children;
-        for @.children {
+        for @children {
             my $computed = .compute-layout;
             @failed-children.push($computed) if $computed ~~ Failure;
         }
@@ -347,7 +356,7 @@ class Node does Dynamic {
         my $chc = $!computed.height-correction(ContentBox);
 
         # Incorporate already-known children's settings into current where possible
-        my @child-style = @.children.map(*.computed);
+        my @child-style = @children.map(*.computed);
 
         # Minimums: always useful, though calculation varies by orientation
         my @child-min-w = @child-style.map:
@@ -414,7 +423,7 @@ class Node does Dynamic {
         my Int:D  $remain-w      = 0;
         my Int:D  $remain-h      = 0;
 
-        if @.children == @child-set-w {
+        if @children == @child-set-w {
             if $set-w.defined && $set-w != $corrected-child-set-w {
                 $fail-mismatch = True;
             }
@@ -425,12 +434,12 @@ class Node does Dynamic {
         elsif $set-w.defined {
             $remain-w = $set-w - $corrected-child-set-w;
 
-            # Need to use @.children instead of @child-style because will need to
+            # Need to use @children instead of @child-style because will need to
             # recompute .computed in the while loop below
-            my @unset-w = @.children.grep(!*.computed.set-w.defined)
-                                    .sort({-(.computed.min-w +
-                                             .computed.width-correction(MarginBox))})
-                                    .sort(-?*.computed.minimize-w);
+            my @unset-w = @children.grep(!*.computed.set-w.defined)
+                                   .sort({-(.computed.min-w +
+                                            .computed.width-correction(MarginBox))})
+                                   .sort(-?*.computed.minimize-w);
             while @unset-w {
                 my $sum    = @unset-w.map(*.computed.share-w).sum;
                 my $node   = @unset-w.shift;
@@ -465,7 +474,7 @@ class Node does Dynamic {
                           @child-set-h ?? @child-set-h.max !! 0;
         my $corrected-child-set-h = $child-set-h - $chc;
 
-        if @.children == @child-set-h {
+        if @children == @child-set-h {
             if $set-h.defined && $set-h != $corrected-child-set-h {
                 $fail-mismatch = True;
             }
@@ -476,9 +485,9 @@ class Node does Dynamic {
         elsif $set-h.defined {
             $remain-h = $set-h - $corrected-child-set-h;
 
-            # Need to use @.children instead of @child-style because will need to
+            # Need to use @children instead of @child-style because will need to
             # recompute .computed in the while loop below
-            my @unset-h = @.children.grep(!*.computed.set-h.defined)
+            my @unset-h = @children.grep(!*.computed.set-h.defined)
                                     .sort({-(.computed.min-h +
                                              .computed.height-correction(MarginBox))})
                                     .sort(-?*.computed.minimize-h);
@@ -549,7 +558,7 @@ class Node does Dynamic {
         my $y = $.y + $.computed.top-correction;
 
         if $.vertical {
-            for @.children {
+            for self.visible-children {
                 .x = $x;
                 .y = $y;
                 .propagate-xy;
@@ -558,7 +567,7 @@ class Node does Dynamic {
             }
         }
         else {
-            for @.children {
+            for self.visible-children {
                 .x = $x;
                 .y = $y;
                 .propagate-xy;
@@ -601,7 +610,7 @@ class Widget is Node {
         my $y = $.computed.top-correction;
 
         if $.vertical {
-            for @.children {
+            for self.visible-children {
                 .x = $x;
                 .y = $y;
                 .propagate-xy;
@@ -610,7 +619,7 @@ class Widget is Node {
             }
         }
         else {
-            for @.children {
+            for self.visible-children {
                 .x = $x;
                 .y = $y;
                 .propagate-xy;

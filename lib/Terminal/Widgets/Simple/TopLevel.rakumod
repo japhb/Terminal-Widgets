@@ -131,7 +131,7 @@ class Terminal::Widgets::Simple::TopLevel
         # Only Layout::Node subclasses have children; a Layout::Leaf does not
         return unless $layout-node ~~ Node;
 
-        for $layout-node.children {
+        for $layout-node.visible-children {
             # Along with computed XYWH, also include child's parent Widget and
             # child's associated Layout::Dynamic object in the geometry info
             my $w = .computed.set-w + .computed.width-correction(MarginBox);
