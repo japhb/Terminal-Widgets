@@ -360,9 +360,9 @@ class Node does Dynamic {
 
         # Minimums: always useful, though calculation varies by orientation
         my @child-min-w = @child-style.map:
-                          { (.min-w // 0) + .width-correction( MarginBox) };
+                          { (.set-w // .min-w // 0) + .width-correction( MarginBox) };
         my @child-min-h = @child-style.map:
-                          { (.min-h // 0) + .height-correction(MarginBox) };
+                          { (.set-h // .min-h // 0) + .height-correction(MarginBox) };
         my $child-min-w = $.vertical ?? @child-min-w.max !! @child-min-w.sum;
         my $child-min-h = $.vertical ?? @child-min-h.sum !! @child-min-h.max;
         $min-w max= $child-min-w - $cwc;
