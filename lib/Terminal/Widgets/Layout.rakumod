@@ -374,14 +374,14 @@ class Node does Dynamic {
         my @child-max-w = @child-style.grep(&child-max-w).map:
             { .max-w.defined ?? .max-w + .width-correction(MarginBox) !! .max-w };
         unless @child-max-w.grep(!*.defined) {
-            my $child-max-w = $.vertical ?? @child-max-w.min !! @child-max-w.sum;
+            my $child-max-w = $.vertical ?? @child-max-w.max !! @child-max-w.sum;
             $max-w min= $child-max-w - $cwc if $child-max-w >= $child-min-w;
         }
         my &child-max-h = $.vertical ?? { True } !! {.max-h.defined || !.minimize-h};
         my @child-max-h = @child-style.grep(&child-max-h).map:
             { .max-h.defined ?? .max-h + .height-correction(MarginBox) !! .max-h };
         unless @child-max-h.grep(!*.defined) {
-            my $child-max-h = $.vertical ?? @child-max-h.sum !! @child-max-h.min;
+            my $child-max-h = $.vertical ?? @child-max-h.sum !! @child-max-h.max;
             $max-h min= $child-max-h - $cwc if $child-max-h >= $child-min-h;
         }
 
