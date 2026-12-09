@@ -386,6 +386,7 @@ class Terminal::Widgets::Viewer::Tree
         my $t0 = nano;
 
         self.clear-caches;
+        self.add-highlight($!current-node);
         self.fix-scroll-maxes;
         self.refresh-for-scroll(:force);
 
