@@ -670,6 +670,7 @@ class Terminal::Widgets::Widget
                     $.parent.add-dirty-rect($x, $y, $w, $h);
                 }
                 self.debug-elapsed($t0, desc => 'Composite via copy-to-content-area');
+                $.parent.composite;
             }
 
             if $!debug >= 3 {
