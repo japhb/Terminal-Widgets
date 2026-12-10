@@ -3,6 +3,7 @@
 unit module Terminal::Widgets::Events;
 
 use Terminal::LineEditor::RawTerminalInput;
+use Terminal::Widgets::Common;
 
 
 #| Phases of event processing
@@ -14,16 +15,15 @@ my atomicint $NEXT-ID = 0;
 sub term:<NEXT-ID>() { ++⚛$NEXT-ID }
 
 #| A basic generic event class
-class Event {
+class Event does Terminal::Widgets::Common {
     has $.id      = NEXT-ID;
     has $.created = now;
     has %.bubbled-up-to is SetHash;
 
     method gist() {
-        my $name = self.^name.subst('Terminal::Widgets::', '');
         my $time = $!created - $*INIT-INSTANT;
 
-        $name ~ ' #' ~ $!id ~ ', created:' ~ $time.round(.001)
+        self.gist-name ~ ' #' ~ $!id ~ ', created:' ~ $time.round(.001)
     }
 }
 
