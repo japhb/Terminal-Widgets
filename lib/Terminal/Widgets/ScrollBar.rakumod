@@ -73,9 +73,11 @@ does Terminal::Widgets::Focusable {
 
     #| Handle LayoutBuilt event by resolving scroll-target
     multi method handle-event(Terminal::Widgets::Events::LayoutBuilt:D, AtTarget) {
-        $!scroll-target = self.toplevel.by-id{$!scroll-target}
-            if $!scroll-target ~~ Str:D;
-        $!scroll-target.scrollbars.set(self);
+        unless $.hidden {
+            $!scroll-target = self.toplevel.by-id{$!scroll-target}
+                if $!scroll-target ~~ Str:D;
+            $!scroll-target.scrollbars.set(self);
+        }
     }
 }
 

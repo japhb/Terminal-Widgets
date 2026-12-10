@@ -146,7 +146,7 @@ class Terminal::Widgets::Widget
             $.focused-child.default-focus
         }
         else {
-            my $focusable =  @.children.first(*.^can('process-input'))
+            my $focusable =  self.visible-children.first(*.^can('process-input'))
                           || @.children.first(Terminal::Widgets::Events::EventHandling);
             $focusable ?? $focusable.default-focus() !! self
         }
@@ -159,18 +159,18 @@ class Terminal::Widgets::Widget
     }
 
     #| Find first matching widget in this subtree, starting with self
-    method first-widget($matcher = { True }) {
+    method first-widget($matcher = !*.hidden) {
         self ~~ $matcher ?? self !! @.children.first(*.first-widget($matcher))
     }
 
     #| Find last matching widget in this subtree, ending with self
-    method last-widget($matcher = { True }) {
+    method last-widget($matcher = !*.hidden) {
         @.children.reverse.first(*.last-widget($matcher))
         // (self ~~ $matcher ?? self !! Nil)
     }
 
     #| Find next matching widget after self
-    method next-widget($matcher = { True }) {
+    method next-widget($matcher = !*.hidden) {
         if $.parent {
             # Check following siblings
             my $found-self = False;
@@ -190,7 +190,7 @@ class Terminal::Widgets::Widget
     }
 
     #| Find previous matching widget before self
-    method prev-widget($matcher = { True }) {
+    method prev-widget($matcher = !*.hidden) {
         if $.parent {
             # Check leading siblings
             my $found-self = False;
@@ -217,7 +217,7 @@ class Terminal::Widgets::Widget
         $!z-offset = $.z + $parent-z;
 
         # Ask children to recompute their offsets
-        .recalc-coord-offsets($!x-offset, $!y-offset, $!z-offset) for @.children;
+        .recalc-coord-offsets($!x-offset, $!y-offset, $!z-offset) for self.visible-children;
     }
 
     #| After moving, call recalc-coord-offsets on self, and set dirty areas if needed
@@ -307,11 +307,11 @@ class Terminal::Widgets::Widget
     #| with framing (padding, border, margin) and then content drawn at Z = 0
     method draw-frame() {
         # If children exist, do full painter's algorithm
-        if @.children {
+        if self.visible-children {
             # XXXX: Clip children to content area?
 
             # XXXX: Cache the sorted order?  Needs careful invalidation handling.
-            my %grouped = @.children.sort({ .?z // 0 }).classify({ (.?z // 0) > 0 });
+            my %grouped = self.visible-children.sort({ .?z // 0 }).classify({ (.?z // 0) > 0 });
 
             # Draw children behind framing/content
             for @(%grouped{False} // Empty) {
