@@ -628,7 +628,7 @@ class Terminal::Widgets::Widget
     }
 
     #| Union all dirty areas, update parent's dirty list if needed, and composite
-    method composite(|) {
+    method composite(Bool:D :$print = False) {
         # Heuristic: If the parent is dirty, assume asked to re-composite fully
         #            to fix parent even if *this* widget has no dirty areas.
         my @dirty  := self.snapshot-dirty-areas;
@@ -670,6 +670,9 @@ class Terminal::Widgets::Widget
                     $.parent.add-dirty-rect($x, $y, $w, $h);
                 }
                 self.debug-elapsed($t0, desc => 'Composite via copy-to-content-area');
+
+                # Force compositing up to the TopLevel if $print requested
+                $.parent.composite(:$print) if $print;
             }
 
             if $!debug >= 3 {
