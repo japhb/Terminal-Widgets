@@ -160,13 +160,22 @@ class Terminal::Widgets::Widget
 
     #| Find first matching widget in this subtree, starting with self
     method first-widget($matcher = { True }) {
-        self ~~ $matcher ?? self !! @.children.first(*.first-widget($matcher))
+        if self ~~ $matcher {
+            self
+        }
+        else {
+            for @.children {
+                 .return with .first-widget($matcher);
+            }
+        }
     }
 
     #| Find last matching widget in this subtree, ending with self
     method last-widget($matcher = { True }) {
-        @.children.reverse.first(*.last-widget($matcher))
-        // (self ~~ $matcher ?? self !! Nil)
+        for @.children.reverse {
+            .return with .last-widget($matcher);
+        }
+        self ~~ $matcher ?? self !! Nil
     }
 
     #| Find next matching widget after self
