@@ -1,6 +1,44 @@
 Revision history for Terminal-Widgets
 
 {{$NEXT}}
+  > Thanks again to Patrick Böker for many of the following improvements!
+
+  [Bug Fixes]
+  - Work around subtle behavior change in post-RakuAST Rakudo
+  - Make Event do the Common role so it has a gist-name, as Terminal expects
+  - Fix Widget.first/last-widget
+  - Viewer::Tree
+    + Fix rendering when it has no content
+    + Fix highlighting of multi-span entries
+    + Make sure highlight isn't lost when expanding
+
+  [Functionality]
+  - Add RichText widget (similar to PlainText but with TextContent contents)
+  - Chain upwards from Widget.composite if immediate print requested
+  - Set layout-error if layout contains undefined data
+  - Input::Text
+    + Add &process-change attribute so apps can respond immediately
+    + Allow disabling history storage
+  - Viewer::Tree
+    + Support flattening/hiding the root node
+    + Add expand-by-default option
+
+  [Packaging]
+  - Bump T::P dep to 0.978+ to pick up Grid.reset-grid-string
+  - Bump actions/checkout to v6 in GHA CI because of Node churn
+
+  [Refactoring]
+  - Move layout-error to base T::W::TopLevel role, so that relayout method can
+    skip calling redraw-all if layout is broken
+  - Create helper methods for calling process-change/input/click attributes
+  - Remove some dead code in Viewer::Tree::node-content
+  - Reduce caller boilerplate by hardening some callees
+    + Be more forgiving in ensure-x/y-span-visible
+    + Make sure max-line-width never returns a negative value
+    + Transparently ignore negative pad width in pad-span()
+    + Avoid negative display-width in Input::Text
+    + Ignore empty WrappableBuffer in set-cursor-pos
+
 
 0.3.2  2026-06-04T18:13:08-07:00
   [Bug Fixes]
